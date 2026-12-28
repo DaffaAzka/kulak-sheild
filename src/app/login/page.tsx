@@ -17,49 +17,74 @@ export default function LoginPage() {
   const [mode, setMode] = useState<"signin" | "create">("signin");
   const [storeName, setStoreName] = useState("Warung Mbak Sari");
   const [kecamatan, setKecamatan] = useState("Purwokerto Timur");
+  const [error, setError] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!storeName.trim()) {
+      setError("Nama warung tidak boleh kosong.");
+      return;
+    }
+    setError("");
     if (mode === "create") {
-      dispatch({ type: "UPDATE_STORE", name: storeName.trim() || "Warung Mbak Sari", kecamatan });
+      dispatch({ type: "UPDATE_STORE", name: storeName.trim(), kecamatan });
     }
     dispatch({ type: "SIGN_IN", role: "Buyer" });
     router.push("/overview");
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--bg-canvas)] flex flex-col lg:flex-row">
-      {/* Left sunlit brand panel */}
-      <div className="lg:w-1/2 bg-[var(--bg-bento)] border-b lg:border-b-0 lg:border-r border-[var(--border-hairline)] p-6 sm:p-12 flex flex-col justify-between gap-8">
+    <div className="min-h-[100dvh] bg-[var(--bg-bento)] grid grid-cols-1 lg:grid-cols-12">
+      {/* Left calm dot-grid schematic panel */}
+      <div className="hidden lg:flex lg:col-span-6 pantry-grid border-r border-[var(--border-hairline)] p-12 flex-col justify-between">
         <Link href="/" className="flex items-center gap-2.5 w-fit">
-          <KemasMark size={34} />
-          <span className="font-display text-xl font-bold text-[var(--ink-primary)]">Kemas</span>
+          <KemasMark size={30} />
+          <span className="font-heading text-[18px] font-bold tracking-[-0.03em] text-[var(--ink-primary)]">
+            Kemas
+          </span>
         </Link>
 
-        <div className="space-y-4 max-w-md">
+        <Card className="p-6 max-w-md space-y-4">
           <Badge variant="olive">Kabupaten Banyumas · Local Demo</Badge>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[var(--ink-primary)] leading-tight">
+          <h1 className="font-heading text-[24px] font-bold leading-[1.25] tracking-[-0.025em]">
             Your morning bahan pokok desk, protected.
           </h1>
-          <p className="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed">
-            Jump straight into the Warung Mbak Sari demo store or preview the Moderator queue. All
-            state is saved locally in your browser.
+          <p className="text-[14px] leading-[1.5] text-[var(--ink-secondary)]">
+            Screen wholesale suppliers, inspect 2-hop fraud rings, and log scale weigh-ins inside
+            one calm pantry workspace.
           </p>
-        </div>
+          <div className="grid grid-cols-2 gap-3 pt-2">
+            <Card variant="well" className="p-3">
+              <p className="font-mono text-[14px] font-semibold">3 Green</p>
+              <p className="text-[12px] text-[var(--ink-muted)]">Verified Vendors</p>
+            </Card>
+            <Card variant="well" className="p-3">
+              <p className="font-mono text-[14px] font-semibold text-[var(--berry-text)]">Risk 94</p>
+              <p className="text-[12px] text-[var(--ink-muted)]">Trap Blocked</p>
+            </Card>
+          </div>
+        </Card>
 
-        <p className="text-xs text-[var(--ink-muted)]">
-          SYNTHETIC DEMO DATA · Zero external accounts or backend required.
-        </p>
+        <span className="font-mono text-[12px] text-[var(--ink-muted)]">
+          SYNTHETIC DEMO DATA · Zero external backend required
+        </span>
       </div>
 
-      {/* Right auth card */}
-      <div className="lg:w-1/2 p-6 sm:p-12 flex items-center justify-center">
-        <Card className="w-full max-w-md p-6 sm:p-8 space-y-6">
-          <div className="inline-flex w-full rounded-full bg-[var(--bg-bento)] p-1 border border-[var(--border-hairline)]">
+      {/* Right white form card */}
+      <div className="lg:col-span-6 p-4 sm:p-8 lg:p-12 flex flex-col items-center justify-center">
+        <div className="lg:hidden mb-6">
+          <Link href="/" className="flex items-center gap-2.5">
+            <KemasMark size={30} />
+            <span className="font-heading text-[18px] font-bold tracking-[-0.03em]">Kemas</span>
+          </Link>
+        </div>
+
+        <Card className="w-full max-w-[440px] rounded-[24px] p-6 sm:p-8 space-y-6">
+          <div className="inline-flex w-full rounded-full bg-[var(--bg-recessed)] p-1 border border-[var(--border-hairline)]">
             <button
               type="button"
               onClick={() => setMode("signin")}
-              className={`flex-1 rounded-full py-2 text-sm font-semibold transition-colors cursor-pointer ${
+              className={`flex-1 rounded-full py-2 text-[13px] font-semibold transition-colors cursor-pointer ${
                 mode === "signin"
                   ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-[var(--shadow-luma-sm)]"
                   : "text-[var(--ink-secondary)]"
@@ -70,7 +95,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setMode("create")}
-              className={`flex-1 rounded-full py-2 text-sm font-semibold transition-colors cursor-pointer ${
+              className={`flex-1 rounded-full py-2 text-[13px] font-semibold transition-colors cursor-pointer ${
                 mode === "create"
                   ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-[var(--shadow-luma-sm)]"
                   : "text-[var(--ink-secondary)]"
@@ -82,20 +107,30 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="store-name" className="text-xs font-semibold text-[var(--ink-secondary)]">
+              <label htmlFor="store-name" className="text-[13px] font-medium text-[var(--ink-secondary)]">
                 Store Name
               </label>
               <Input
                 id="store-name"
                 value={storeName}
-                onChange={(e) => setStoreName(e.target.value)}
+                onChange={(e) => {
+                  setStoreName(e.target.value);
+                  if (error) setError("");
+                }}
                 placeholder="Warung Mbak Sari"
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "store-name-error" : undefined}
               />
+              {error && (
+                <p id="store-name-error" className="mt-1.5 text-[12px] font-medium text-[var(--berry-text)]">
+                  {error}
+                </p>
+              )}
             </div>
 
             {mode === "create" && (
               <div className="space-y-1.5">
-                <label htmlFor="kecamatan" className="text-xs font-semibold text-[var(--ink-secondary)]">
+                <label htmlFor="kecamatan" className="text-[13px] font-medium text-[var(--ink-secondary)]">
                   Kecamatan (Kabupaten Banyumas)
                 </label>
                 <Input
@@ -108,33 +143,39 @@ export default function LoginPage() {
             )}
 
             <Button type="submit" className="w-full" size="lg">
-              {mode === "signin" ? "Enter Demo Store (Warung Mbak Sari)" : "Create & Open Store"}
-              <ArrowRight className="h-4 w-4" />
+              {mode === "signin" ? "Enter Demo Store" : "Create & Open Store"}
+              <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
             </Button>
           </form>
 
-          <div className="border-t border-[var(--border-hairline)] pt-4 space-y-2.5">
+          <div className="border-t border-[var(--border-hairline)] pt-4 space-y-2">
             <Button
               variant="secondary"
-              className="w-full"
+              className="w-full justify-between"
+              onClick={() => {
+                dispatch({ type: "SIGN_IN", role: "Buyer" });
+                router.push("/overview");
+              }}
+            >
+              <span className="flex items-center gap-2">
+                <UserCheck className="h-4 w-4 text-[var(--olive-text)]" strokeWidth={1.75} />
+                Demo Buyer (Warung Mbak Sari)
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full justify-between"
               onClick={() => {
                 dispatch({ type: "SIGN_IN", role: "Moderator" });
                 router.push("/moderation");
               }}
             >
-              <ShieldCheck className="h-4 w-4 text-[var(--olive-text)]" />
-              Preview as Moderator
-            </Button>
-            <Button
-              variant="ghost"
-              className="w-full text-xs"
-              onClick={() => {
-                dispatch({ type: "SIGN_IN", role: "Buyer" });
-                router.push("/onboarding");
-              }}
-            >
-              <UserCheck className="h-4 w-4" />
-              Run 1-Screen Onboarding Setup
+              <span className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-[var(--ink-primary)]" strokeWidth={1.75} />
+                Preview Moderator
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
             </Button>
           </div>
         </Card>

@@ -36,10 +36,10 @@ export default function OrdersPage() {
               key={st}
               type="button"
               onClick={() => setFilter(st)}
-              className={`rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              className={`rounded-full px-4 py-2 text-[12px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 filter === st
                   ? "bg-[var(--ink-primary)] text-[var(--bg-surface)]"
-                  : "bg-[var(--bg-bento)] text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)]"
+                  : "bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-recessed)]"
               }`}
             >
               {st}
@@ -49,7 +49,7 @@ export default function OrdersPage() {
 
         {/* Desktop Table */}
         <Card className="hidden md:block">
-          <CardContent className="p-0 sm:p-0">
+          <CardContent className="p-0 sm:p-0 lg:p-0">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -65,11 +65,11 @@ export default function OrdersPage() {
               <TableBody>
                 {filtered.map((order) => (
                   <TableRow key={order.id}>
-                    <TableCell className="font-mono-num font-semibold">{order.id}</TableCell>
-                    <TableCell className="text-[var(--ink-secondary)]">{order.date}</TableCell>
+                    <TableCell className="font-mono font-semibold">{order.id}</TableCell>
+                    <TableCell className="font-mono text-[12px] text-[var(--ink-secondary)]">{order.date}</TableCell>
                     <TableCell>{order.supplier}</TableCell>
-                    <TableCell className="font-mono-num text-xs">{order.resi}</TableCell>
-                    <TableCell className="font-mono-num">{formatIDR(order.total)}</TableCell>
+                    <TableCell className="font-mono text-[12px]">{order.resi}</TableCell>
+                    <TableCell className="font-mono">{formatIDR(order.total)}</TableCell>
                     <TableCell>
                       <Badge
                         variant={
@@ -103,9 +103,9 @@ export default function OrdersPage() {
             <Card key={order.id} className="p-4 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="font-mono-num text-sm font-bold">{order.id}</p>
-                  <p className="text-xs text-[var(--ink-muted)]">
-                    {order.supplier} · {order.date}
+                  <p className="font-mono text-[13px] font-semibold">{order.id}</p>
+                  <p className="text-[12px] text-[var(--ink-muted)]">
+                    {order.supplier} · <span className="font-mono">{order.date}</span>
                   </p>
                 </div>
                 <Badge
@@ -121,7 +121,7 @@ export default function OrdersPage() {
                 </Badge>
               </div>
               <div className="flex items-center justify-between">
-                <span className="font-mono-num text-sm font-semibold">{formatIDR(order.total)}</span>
+                <span className="font-mono text-[13px] font-semibold">{formatIDR(order.total)}</span>
                 <Link href={`/orders/${order.id}`}>
                   <Button size="sm" variant="secondary">
                     Inspect &amp; Weigh-In

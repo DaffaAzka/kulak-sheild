@@ -25,7 +25,7 @@ export const SheetContent = React.forwardRef<
 
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[#232719]/45" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[var(--scrim)]" />
       <DialogPrimitive.Content
         ref={ref}
         className={cn(

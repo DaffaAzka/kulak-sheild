@@ -20,6 +20,7 @@ export function AppShell({ title, children }: AppShellProps) {
       const isInput =
         target?.tagName === "INPUT" ||
         target?.tagName === "TEXTAREA" ||
+        target?.tagName === "SELECT" ||
         target?.isContentEditable;
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -35,18 +36,18 @@ export function AppShell({ title, children }: AppShellProps) {
   }, []);
 
   return (
-    <div className="flex min-h-[100dvh] w-full overflow-x-clip bg-[var(--bg-canvas)]">
+    <div className="flex min-h-[100dvh] w-full overflow-x-clip bg-[var(--bg-bento)]">
       <Suspense fallback={null}>
         <Sidebar onOpenSearch={() => setSearchOpen(true)} />
       </Suspense>
       <div className="flex flex-1 flex-col min-w-0">
         <TopBar title={title} onOpenSearch={() => setSearchOpen(true)} />
         <main className="flex-1 min-w-0 px-4 py-5 sm:px-6 lg:px-8 pb-28 md:pb-8">
-          <div className="mx-auto w-full max-w-7xl min-w-0">{children}</div>
+          <div className="mx-auto w-full max-w-[1440px] min-w-0">{children}</div>
         </main>
       </div>
       <Suspense fallback={null}>
-        <MobileBottomNav onOpenSearch={() => setSearchOpen(true)} />
+        <MobileBottomNav />
       </Suspense>
       <CommandPalette open={searchOpen} setOpen={setSearchOpen} />
     </div>

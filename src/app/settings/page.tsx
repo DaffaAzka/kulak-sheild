@@ -22,27 +22,46 @@ export default function SettingsPage() {
   const [name, setName] = useState(state.storeName);
   const [kecamatan, setKecamatan] = useState(state.kecamatan);
   const [resetOpen, setResetOpen] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    dispatch({ type: "UPDATE_STORE", name: name.trim() || "Warung Mbak Sari", kecamatan });
+    if (!name.trim()) {
+      setError("Nama warung tidak boleh kosong.");
+      return;
+    }
+    setError("");
+    dispatch({ type: "UPDATE_STORE", name: name.trim(), kecamatan });
     toast("Store settings saved", "success");
   };
 
   return (
     <AppShell title="Settings">
-      <div className="max-w-2xl space-y-5">
-        <Card className="p-6 space-y-4">
-          <h2 className="font-display text-lg font-bold">Store &amp; Appearance</h2>
+      <div className="max-w-[680px] space-y-5">
+        <Card className="p-5 sm:p-6 space-y-4">
+          <h2 className="font-heading text-[16px] font-semibold">Store &amp; Appearance</h2>
           <form onSubmit={handleSave} className="space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="set-name" className="text-xs font-semibold text-[var(--ink-secondary)]">
+              <label htmlFor="set-name" className="text-[13px] font-medium text-[var(--ink-secondary)]">
                 Store Name
               </label>
-              <Input id="set-name" value={name} onChange={(e) => setName(e.target.value)} />
+              <Input
+                id="set-name"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (error) setError("");
+                }}
+                aria-invalid={Boolean(error)}
+              />
+              {error && (
+                <p className="mt-1.5 text-[12px] font-medium text-[var(--berry-text)]" role="alert">
+                  {error}
+                </p>
+              )}
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="set-kec" className="text-xs font-semibold text-[var(--ink-secondary)]">
+              <label htmlFor="set-kec" className="text-[13px] font-medium text-[var(--ink-secondary)]">
                 Kecamatan
               </label>
               <Input id="set-kec" value={kecamatan} onChange={(e) => setKecamatan(e.target.value)} />
@@ -65,18 +84,18 @@ export default function SettingsPage() {
           </form>
         </Card>
 
-        <Card className="p-6 border-[var(--berry-border)] bg-[var(--berry-soft)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <Card variant="callout" tone="berry" className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="font-display text-base font-bold text-[var(--ink-primary)]">
+            <h3 className="font-heading text-[16px] font-semibold text-[var(--ink-primary)]">
               Reset Demo Data
             </h3>
-            <p className="text-xs text-[var(--berry-text)]">
-              Restore kemas_state in localStorage back to initial Banyumas synthetic data.
+            <p className="text-[12px] text-[var(--berry-text)] mt-0.5">
+              Restore <span className="font-mono">kemas_state</span> in localStorage back to initial Banyumas synthetic data.
             </p>
           </div>
           <Dialog open={resetOpen} onOpenChange={setResetOpen}>
             <DialogTrigger asChild>
-              <Button variant="berry" size="sm">
+              <Button variant="danger" size="sm">
                 Reset Demo Data
               </Button>
             </DialogTrigger>
@@ -92,7 +111,7 @@ export default function SettingsPage() {
                   Cancel
                 </Button>
                 <Button
-                  variant="berry"
+                  variant="danger"
                   onClick={() => {
                     dispatch({ type: "RESET" });
                     setResetOpen(false);

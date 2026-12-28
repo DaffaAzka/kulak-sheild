@@ -6,24 +6,25 @@ import { useRouter } from "next/navigation";
 import {
   BarChart,
   Bar,
+  CartesianGrid,
   XAxis,
   YAxis,
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
 import {
-  ArrowRight,
+  AlertTriangle,
   FileScan,
   PackageCheck,
   ShieldAlert,
   Truck,
-  AlertTriangle,
 } from "lucide-react";
 import { AppShell } from "@/components/shell/AppShell";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Progress } from "@/components/ui/Progress";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select";
 import { Slider } from "@/components/ui/Slider";
 import { useStore } from "@/lib/store";
 import { daysLeft, formatIDR } from "@/lib/format";
@@ -41,6 +42,7 @@ export default function OverviewPage() {
   const router = useRouter();
   const { state } = useStore();
   const [budget, setBudget] = useState([1200000]);
+  const [selectedCommodity, setSelectedCommodity] = useState("BERAS_SPHP");
 
   const lowStockItems = useMemo(
     () =>
@@ -50,210 +52,278 @@ export default function OverviewPage() {
     [state.inventory, state.alertBuffer]
   );
 
-  const healthyCount = state.inventory.length - lowStockItems.length;
-  const healthPct = Math.round((healthyCount / Math.max(1, state.inventory.length)) * 100);
-  const estSavings = Math.round(budget[0] * 0.068);
+  const pantryPreview = useMemo(
+    () =>
+      [...state.inventory]
+        .sort((a, b) => daysLeft(a.stock, a.burn) - daysLeft(b.stock, b.burn))
+        .slice(0, 4),
+    [state.inventory]
+  );
+
+  const estCost = Math.round(budget[0] * 0.988);
 
   return (
     <AppShell title="Overview">
-      <div className="luma-mat p-4 sm:p-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4 sm:gap-5">
-          {/* 1. Indigo BarChart card: Restock Spend */}
-          <Card className="xl:col-span-7 flex flex-col justify-between min-w-0">
-            <CardHeader className="flex flex-row items-start justify-between gap-4">
+      <div className="space-y-5">
+        {/* Header Row */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+            <h2 className="font-heading text-[24px] font-bold leading-[1.25] tracking-[-0.025em]">
+              Morning Supply Desk
+            </h2>
+            <Badge variant="olive">{state.kecamatan}</Badge>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link href="/inventory">
+              <Button variant="secondary">Log Stock Used</Button>
+            </Link>
+            <Link href="/sourcing">
+              <Button>Auto-Source Low Stock ({lowStockItems.length})</Button>
+            </Link>
+          </div>
+        </div>
+
+        {/* Row 1: 3 Equal 4-col Bento Cards directly on --bg-bento */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4 lg:gap-5">
+          {/* Card 1: Spend & Savings Chart */}
+          <Card className="xl:col-span-4 flex flex-col justify-between min-w-0">
+            <CardHeader className="flex flex-row items-start justify-between gap-3">
               <div>
-                <CardTitle>Restock Spend</CardTitle>
-                <CardDescription>Weekly bahan pokok outflow (Banyumas demo)</CardDescription>
+                <CardTitle>Spend &amp; Savings</CardTitle>
+                <CardDescription>6-day outflow (Data contoh Banyumas)</CardDescription>
               </div>
-              <Badge variant="indigo">6-Day Trend</Badge>
+              <Badge variant="indigo">Weekly</Badge>
             </CardHeader>
-            <CardContent className="space-y-5">
-              <div className="h-[210px] w-full min-w-0">
+            <CardContent className="space-y-4">
+              <div className="h-[220px] w-full min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={spendData} margin={{ top: 6, right: 6, left: -18, bottom: 0 }}>
+                  <BarChart data={spendData} margin={{ top: 6, right: 6, left: -12, bottom: 0 }}>
+                    <CartesianGrid
+                      stroke="var(--border-hairline)"
+                      strokeDasharray="4 4"
+                      vertical={false}
+                    />
                     <XAxis
                       dataKey="day"
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fill: "var(--ink-muted)", fontSize: 12 }}
+                      tick={{ fill: "var(--ink-muted)", fontSize: 11 }}
                     />
                     <YAxis
                       axisLine={false}
                       tickLine={false}
-                      tickFormatter={(v) => `${Math.round(v / 1000)}k`}
+                      tickFormatter={(v) => `Rp${Math.round(v / 1000)}k`}
                       tick={{ fill: "var(--ink-muted)", fontSize: 11 }}
                     />
                     <Tooltip
-                      cursor={{ fill: "var(--bg-hover)" }}
+                      cursor={{ fill: "var(--bg-recessed)" }}
                       contentStyle={{
                         backgroundColor: "var(--bg-surface)",
                         borderColor: "var(--border-hairline)",
                         borderRadius: "12px",
                         fontSize: "12px",
+                        boxShadow: "var(--shadow-card)",
                       }}
                       formatter={(val) => [formatIDR(Number(val)), "Spend"]}
                     />
-                    <Bar dataKey="spend" fill="var(--indigo)" radius={[8, 8, 8, 8]} maxBarSize={34} />
+                    <Bar dataKey="spend" fill="var(--indigo-fill)" radius={[8, 8, 8, 8]} maxBarSize={28} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-[var(--border-hairline)] pt-4 items-center">
+              <div className="grid grid-cols-2 gap-3 border-t border-[var(--border-hairline)] pt-3">
                 <div>
-                  <p className="text-xs text-[var(--ink-muted)]">6-Day Total</p>
-                  <p className="font-mono-num text-lg font-bold text-[var(--ink-primary)]">
-                    {formatIDR(3075000)}
+                  <p className="text-[12px] text-[var(--ink-muted)]">Saved vs HET</p>
+                  <p className="font-mono text-[13px] font-semibold text-[var(--olive-text)]">
+                    {formatIDR(142500)}
                   </p>
                 </div>
-                <div className="sm:text-right">
-                  <Link href="/sourcing">
-                    <Button size="sm">
-                      Run Sourcing Mandate
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Button>
-                  </Link>
+                <div>
+                  <p className="text-[12px] text-[var(--ink-muted)]">Blocked Trap</p>
+                  <p className="font-mono text-[13px] font-semibold text-[var(--berry-text)]">
+                    {formatIDR(1850000)}
+                  </p>
                 </div>
               </div>
-            </CardContent>
-          </Card>
 
-          {/* 2. Thick-bar Pantry Health & Reorder progress card */}
-          <Card className="xl:col-span-5 flex flex-col justify-between min-w-0">
-            <CardHeader>
-              <div className="flex items-center justify-between gap-2">
-                <CardTitle>Pantry Health &amp; Reorder</CardTitle>
-                <Badge variant={lowStockItems.length > 0 ? "amber" : "olive"}>
-                  {lowStockItems.length} Need Reorder
-                </Badge>
-              </div>
-              <CardDescription>
-                Buffer threshold: {state.alertBuffer} days of daily warung burn
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-[var(--ink-secondary)]">Overall Stock Readiness</span>
-                  <span className="font-mono-num text-[var(--ink-primary)]">{healthPct}%</span>
-                </div>
-                <Progress value={healthPct} variant={healthPct >= 70 ? "olive" : "amber"} />
-              </div>
-
-              <div className="divide-y divide-[var(--border-row)]">
-                {lowStockItems.slice(0, 3).map((item) => {
-                  const dl = daysLeft(item.stock, item.burn);
-                  return (
-                    <div key={item.code} className="flex items-center justify-between gap-2 py-2.5">
-                      <div className="min-w-0">
-                        <Link
-                          href={`/inventory/${item.code}`}
-                          className="text-sm font-semibold text-[var(--ink-primary)] hover:underline truncate block"
-                        >
-                          {item.name}
-                        </Link>
-                        <p className="text-xs text-[var(--ink-muted)]">
-                          {item.stock} {item.unit} left · {dl.toFixed(1)} days
-                        </p>
-                      </div>
-                      <Badge variant="amber">Low</Badge>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <Link href="/inventory" className="block">
-                <Button variant="secondary" className="w-full" size="sm">
-                  Open Bahan Baku Ledger
+              <Link href="/sourcing" className="block">
+                <Button variant="outline" className="w-full" size="sm">
+                  View Sourcing Audit
                 </Button>
               </Link>
             </CardContent>
           </Card>
 
-          {/* 3. Interactive Quick Restock Estimator */}
-          <Card className="xl:col-span-5 min-w-0">
+          {/* Card 2: Pantry Health Progress */}
+          <Card className="xl:col-span-4 flex flex-col justify-between min-w-0">
+            <CardHeader className="flex flex-row items-start justify-between gap-3">
+              <div>
+                <p className="font-heading text-[28px] font-bold leading-[1.1] tracking-[-0.025em]">
+                  {lowStockItems.length} Items Low
+                </p>
+                <CardDescription className="mt-1">
+                  Buffer threshold: {state.alertBuffer} days
+                </CardDescription>
+              </div>
+              <Link href="/recommendations">
+                <Button variant="secondary" size="sm">
+                  Restock All
+                </Button>
+              </Link>
+            </CardHeader>
+            <CardContent className="space-y-3.5">
+              {pantryPreview.map((item) => {
+                const dl = daysLeft(item.stock, item.burn);
+                const pct = Math.min(100, Math.round((item.stock / item.par) * 100));
+                const variant = dl <= 1.2 ? "berry" : dl <= state.alertBuffer ? "amber" : "olive";
+                return (
+                  <div key={item.code} className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 text-[13px]">
+                      <Link
+                        href={`/inventory/${item.code}`}
+                        className="font-medium text-[var(--ink-primary)] hover:underline truncate"
+                      >
+                        {item.name}
+                      </Link>
+                      <span className="font-mono text-[12px] text-[var(--ink-muted)] shrink-0">
+                        {dl.toFixed(1)}d
+                      </span>
+                    </div>
+                    <Progress value={pct} variant={variant} />
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+
+          {/* Card 3: Quick Restock Estimator */}
+          <Card className="xl:col-span-4 flex flex-col justify-between min-w-0">
             <CardHeader>
               <CardTitle>Quick Restock Estimator</CardTitle>
-              <CardDescription>Slide morning budget to preview safe split savings</CardDescription>
+              <CardDescription>Simulate a morning split mandate</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[var(--ink-secondary)]">Mandate Budget</span>
-                <span className="font-mono-num text-base font-bold text-[var(--ink-primary)]">
-                  {formatIDR(budget[0])}
+              <div className="space-y-1.5">
+                <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+                  Anchor Commodity
+                </label>
+                <Select value={selectedCommodity} onValueChange={setSelectedCommodity}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {state.inventory.map((item) => (
+                      <SelectItem key={item.code} value={item.code}>
+                        {item.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[13px]">
+                  <span className="font-medium text-[var(--ink-secondary)]">Budget Cap</span>
+                  <span className="font-mono font-semibold text-[var(--ink-primary)]">
+                    {formatIDR(budget[0])}
+                  </span>
+                </div>
+                <Slider
+                  value={budget}
+                  onValueChange={setBudget}
+                  min={500000}
+                  max={2500000}
+                  step={50000}
+                  aria-label="Restock budget cap"
+                />
+              </div>
+
+              <Card variant="well" className="p-3.5 flex items-center justify-between gap-2">
+                <span className="text-[12px] text-[var(--ink-secondary)]">Estimated Split</span>
+                <span className="font-mono text-[13px] font-semibold text-[var(--ink-primary)]">
+                  Est. {formatIDR(estCost)}
                 </span>
-              </div>
-              <Slider
-                value={budget}
-                onValueChange={setBudget}
-                min={500000}
-                max={3000000}
-                step={50000}
-                aria-label="Restock budget"
-              />
-              <div className="rounded-[14px] bg-[var(--bg-bento)] p-3.5 space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[var(--ink-secondary)]">Estimated Split Savings (6.8%)</span>
-                  <span className="font-mono-num font-semibold text-[var(--olive-text)]">
-                    {formatIDR(estSavings)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[var(--ink-secondary)]">Recommended Split</span>
-                  <span className="font-semibold text-[var(--ink-primary)]">
-                    2 Green Vendors (COD)
-                  </span>
-                </div>
-              </div>
-              <Button className="w-full" onClick={() => router.push("/sourcing")}>
-                Build Mandate with {formatIDR(budget[0])}
+              </Card>
+
+              <Button variant="outline" className="w-full" onClick={() => router.push("/sourcing")}>
+                Run Safe Sourcing
               </Button>
             </CardContent>
           </Card>
+        </div>
 
-          {/* 4. Scan Nota / Evidence + clickable logistics alerts */}
-          <Card className="xl:col-span-7 min-w-0">
+        {/* Row 2: 5 / 7 Bento */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5">
+          {/* Card 4: Evidence & Active Alerts */}
+          <Card className="lg:col-span-5 min-w-0">
             <CardHeader>
-              <CardTitle>Scan Nota &amp; Logistics Alerts</CardTitle>
-              <CardDescription>Active investigations and receiving checks</CardDescription>
+              <CardTitle>Evidence &amp; Active Alerts</CardTitle>
+              <CardDescription>Quick nota scan and open logistics checks</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Link
+                href="/sourcing/investigations/inv-amanah-01"
+                className="flex items-center gap-3 rounded-[12px] bg-[var(--bg-recessed)] p-3.5 hover:bg-[var(--border-hairline)] transition-colors"
+              >
+                <span className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px] bg-[var(--berry-soft)] text-[var(--berry-text)]">
+                  <FileScan className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13px] font-semibold truncate">Scan Nota &amp; 2-Hop X-Ray</p>
+                  <p className="text-[12px] text-[var(--ink-muted)] truncate">
+                    CV Amanah Murah flagged (Risk 94)
+                  </p>
+                </div>
+              </Link>
+
+              <div className="divide-y divide-[var(--row-divider)]">
                 <Link
-                  href="/sourcing/investigations/inv-amanah-01"
-                  className="flex items-start gap-3 rounded-[16px] border border-[var(--berry-border)] bg-[var(--berry-soft)] p-4 hover:brightness-95 transition-all"
+                  href="/orders/PO-KM-2026-0084"
+                  className="flex items-center justify-between gap-3 py-3"
                 >
-                  <FileScan className="h-5 w-5 text-[var(--berry-text)] shrink-0 mt-0.5" />
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-[var(--ink-primary)]">Nota X-Ray &amp; 2-Hop</p>
-                    <p className="text-xs text-[var(--berry-text)] mt-0.5">
-                      CV Amanah Murah flagged (Risk 94)
-                    </p>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px] bg-[var(--amber-soft)] text-[var(--amber-text)]">
+                      <AlertTriangle className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-semibold truncate">PO-KM-2026-0084 Weigh-In</p>
+                      <p className="text-[12px] text-[var(--ink-muted)] truncate">Depot Sriwijaya</p>
+                    </div>
                   </div>
+                  <Badge variant="amber">Pending</Badge>
                 </Link>
 
                 <Link
-                  href="/orders/PO-KM-2026-0084"
-                  className="flex items-start gap-3 rounded-[16px] border border-[var(--amber-border)] bg-[var(--amber-soft)] p-4 hover:brightness-95 transition-all"
+                  href="/orders/PO-KM-2026-0085"
+                  className="flex items-center justify-between gap-3 py-3"
                 >
-                  <AlertTriangle className="h-5 w-5 text-[var(--amber-text)] shrink-0 mt-0.5" />
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-[var(--ink-primary)]">Pending Weigh-In</p>
-                    <p className="text-xs text-[var(--amber-text)] mt-0.5">
-                      PO-KM-2026-0084 · Depot Sriwijaya
-                    </p>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px] bg-[var(--berry-soft)] text-[var(--berry-text)]">
+                      <Truck className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-semibold truncate">PO-KM-2026-0085 Resi Alert</p>
+                      <p className="text-[12px] text-[var(--ink-muted)] truncate">UD Makmur</p>
+                    </div>
                   </div>
+                  <Badge variant="berry">Resi Anomaly</Badge>
                 </Link>
               </div>
             </CardContent>
           </Card>
 
-          {/* 5. Recent Activity & Movements borderless icon-tile ledger list */}
-          <Card className="xl:col-span-12 min-w-0">
-            <CardHeader>
-              <CardTitle>Recent Activity &amp; Movements</CardTitle>
-              <CardDescription>Latest pantry logs, fraud blocks, and resi updates</CardDescription>
+          {/* Card 5: Recent Activity */}
+          <Card className="lg:col-span-7 min-w-0">
+            <CardHeader className="flex flex-row items-center justify-between gap-3">
+              <div>
+                <CardTitle>Recent Activity</CardTitle>
+                <CardDescription>Pantry ledger, blocks, and deliveries</CardDescription>
+              </div>
+              <Link href="/orders" className="text-[12px] font-semibold text-[var(--amber-text)] hover:underline">
+                View All Orders
+              </Link>
             </CardHeader>
-            <CardContent className="divide-y divide-[var(--border-row)]">
+            <CardContent className="divide-y divide-[var(--row-divider)]">
               {[
                 {
                   icon: ShieldAlert,
@@ -276,24 +346,31 @@ export default function OverviewPage() {
                   time: "21 Des 2026",
                   amount: formatIDR(623100),
                 },
+                {
+                  icon: AlertTriangle,
+                  tile: "bg-[var(--berry-soft)] text-[var(--berry-text)]",
+                  title: "Ongkir dispute logged on PO-KM-2026-0079",
+                  time: "18 Des 2026",
+                  amount: formatIDR(615000),
+                },
               ].map((row) => {
                 const Icon = row.icon;
                 return (
-                  <div key={row.title} className="flex items-center justify-between gap-3 py-3.5">
-                    <div className="flex items-center gap-3 min-w-0">
+                  <div key={row.title} className="flex items-center justify-between gap-3 py-3">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <span
                         className={`inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px] ${row.tile}`}
                       >
-                        <Icon className="h-4 w-4" />
+                        <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
                       </span>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[var(--ink-primary)] truncate">
+                        <p className="text-[13px] font-semibold text-[var(--ink-primary)] truncate">
                           {row.title}
                         </p>
-                        <p className="text-xs text-[var(--ink-muted)]">{row.time}</p>
+                        <p className="text-[12px] text-[var(--ink-muted)]">{row.time}</p>
                       </div>
                     </div>
-                    <span className="font-mono-num text-xs font-semibold text-[var(--ink-primary)] shrink-0">
+                    <span className="font-mono text-[12px] font-semibold text-[var(--ink-primary)] shrink-0">
                       {row.amount}
                     </span>
                   </div>

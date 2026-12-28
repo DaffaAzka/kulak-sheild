@@ -14,6 +14,7 @@ type State = {
   kecamatan: string;
   riskMode: string;
   alertBuffer: number;
+  berasHet: number;
   inventory: InventoryItem[];
   orders: typeof orders;
   suppliers: typeof suppliers;
@@ -32,6 +33,8 @@ export type Action =
   | { type: "RECEIVE_ORDER"; poId: string; actual: number }
   | { type: "ADD_WATCHLIST"; entry: WatchlistEntry }
   | { type: "UPDATE_WATCHLIST_STATUS"; key: string; status: string }
+  | { type: "ADD_ORDER"; order: typeof orders[number] }
+  | { type: "UPDATE_BERAS_HET"; value: number }
   | { type: "RESET" };
 
 const initialState: State = {
@@ -42,6 +45,7 @@ const initialState: State = {
   kecamatan: "Purwokerto Timur",
   riskMode: "Balanced",
   alertBuffer: 3,
+  berasHet: 12500,
   inventory: commodities,
   orders,
   suppliers,
@@ -55,6 +59,7 @@ function normalizeState(candidate: Partial<State>): State {
   return {
     ...initialState,
     ...candidate,
+    berasHet: typeof candidate.berasHet === "number" ? candidate.berasHet : initialState.berasHet,
     inventory: Array.isArray(candidate.inventory) ? candidate.inventory : initialState.inventory,
     orders: (Array.isArray(candidate.orders) ? candidate.orders : initialState.orders).map((order) => ({
       ...order,
@@ -82,6 +87,11 @@ function reducer(state: State, action: Action): State {
         ...state,
         orders: state.orders.map((po) => po.id === action.poId ? { ...po, status: "Disputed", logistic: "SHORT-WEIGHT" } : po),
         inventory: state.inventory.map((item) => item.code === "BERAS_SPHP" ? { ...item, stock: item.stock + action.actual } : item),
+        suppliers: state.suppliers.map((supplier) =>
+          supplier.id === "sup-sriwijaya"
+            ? { ...supplier, exact: Math.max(0, Math.min(100, Math.round((action.actual / 50) * 100))) }
+            : supplier
+        ),
       };
     }
     case "RECEIVE_ORDER": {
@@ -91,6 +101,9 @@ function reducer(state: State, action: Action): State {
         ...state,
         orders: state.orders.map((po) => po.id === action.poId ? { ...po, status: "Completed", logistic: "RECEIVED" } : po),
         inventory: state.inventory.map((item) => item.code === "BERAS_SPHP" ? { ...item, stock: item.stock + action.actual } : item),
+        suppliers: state.suppliers.map((supplier) =>
+          supplier.id === "sup-sriwijaya" ? { ...supplier, exact: 100 } : supplier
+        ),
       };
     }
     case "ADD_WATCHLIST":
@@ -99,6 +112,20 @@ function reducer(state: State, action: Action): State {
         : { ...state, watchlist: [action.entry, ...state.watchlist] };
     case "UPDATE_WATCHLIST_STATUS":
       return { ...state, watchlist: state.watchlist.map((entry) => entry.key === action.key ? { ...entry, status: action.status } : entry) };
+    case "ADD_ORDER":
+      return state.orders.some((order) => order.id === action.order.id)
+        ? state
+        : { ...state, orders: [action.order, ...state.orders] };
+    case "UPDATE_BERAS_HET":
+      return {
+        ...state,
+        berasHet: action.value,
+        inventory: state.inventory.map((item) =>
+          item.code === "BERAS_SPHP"
+            ? { ...item, ceiling: action.value }
+            : item
+        ),
+      };
     case "RESET": return initialState;
   }
 }

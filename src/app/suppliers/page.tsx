@@ -23,14 +23,16 @@ export default function SuppliersPage() {
     <AppShell title="Suppliers">
       <div className="space-y-5">
         <div>
-          <h2 className="font-display text-xl font-bold">Banyumas Supplier Directory</h2>
-          <p className="text-sm text-[var(--ink-secondary)]">
+          <h2 className="font-heading text-[24px] font-bold leading-[1.25] tracking-[-0.025em]">
+            Banyumas Supplier Directory
+          </h2>
+          <p className="text-[13px] text-[var(--ink-secondary)]">
             Verified distributors, on-time rates, and Exact-Weight % reliability.
           </p>
         </div>
 
         <Card className="hidden md:block">
-          <CardContent className="p-0 sm:p-0">
+          <CardContent className="p-0 sm:p-0 lg:p-0">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -47,8 +49,8 @@ export default function SuppliersPage() {
                   <TableRow key={sup.id}>
                     <TableCell className="font-semibold">{sup.name}</TableCell>
                     <TableCell className="text-[var(--ink-secondary)]">{sup.area}</TableCell>
-                    <TableCell className="font-mono-num">{sup.onTime}%</TableCell>
-                    <TableCell className="font-mono-num">{sup.exact}%</TableCell>
+                    <TableCell className="font-mono">{sup.onTime}%</TableCell>
+                    <TableCell className="font-mono">{sup.exact}%</TableCell>
                     <TableCell>
                       <Badge
                         variant={
@@ -81,8 +83,8 @@ export default function SuppliersPage() {
             <Card key={sup.id} className="p-4 space-y-2.5">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="font-display text-base font-bold">{sup.name}</p>
-                  <p className="text-xs text-[var(--ink-muted)]">{sup.area}</p>
+                  <p className="font-heading text-[16px] font-semibold">{sup.name}</p>
+                  <p className="text-[12px] text-[var(--ink-muted)]">{sup.area}</p>
                 </div>
                 <Badge
                   variant={
@@ -96,7 +98,7 @@ export default function SuppliersPage() {
                   {sup.status}
                 </Badge>
               </div>
-              <div className="flex items-center justify-between text-xs font-mono-num">
+              <div className="flex items-center justify-between text-[12px] font-mono">
                 <span>On-Time: {sup.onTime}% · Exact: {sup.exact}%</span>
                 <Link href={`/suppliers/${sup.id}`}>
                   <Button size="sm" variant="secondary">

@@ -18,46 +18,67 @@ export default function OnboardingPage() {
   const [kecamatan, setKecamatan] = useState(state.kecamatan);
   const [riskMode, setRiskMode] = useState(state.riskMode);
   const [buffer, setBuffer] = useState(String(state.alertBuffer));
+  const [error, setError] = useState("");
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    const bufferNumber = Number(buffer);
+    if (!name.trim()) {
+      setError("Nama warung tidak boleh kosong.");
+      return;
+    }
+    if (!Number.isFinite(bufferNumber) || bufferNumber < 1 || bufferNumber > 14) {
+      setError("Buffer stok harus antara 1 sampai 14 hari.");
+      return;
+    }
+    setError("");
     dispatch({
       type: "UPDATE_STORE",
-      name: name.trim() || "Warung Mbak Sari",
+      name: name.trim(),
       kecamatan,
       riskMode,
-      alertBuffer: Math.max(1, Number(buffer) || 3),
+      alertBuffer: bufferNumber,
     });
     dispatch({ type: "SIGN_IN", role: "Buyer" });
     router.push("/overview");
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--bg-canvas)] flex flex-col items-center justify-center p-4 sm:p-8">
-      <div className="w-full max-w-lg space-y-6">
+    <div className="min-h-[100dvh] bg-[var(--bg-bento)] flex flex-col items-center justify-center p-4 sm:p-8">
+      <div className="w-full max-w-[560px] space-y-6">
         <Link href="/" className="flex items-center gap-2.5 w-fit mx-auto">
-          <KemasMark size={32} />
-          <span className="font-display text-lg font-bold">Kemas</span>
+          <KemasMark size={30} />
+          <span className="font-heading text-[18px] font-bold tracking-[-0.03em]">Kemas</span>
         </Link>
 
         <Card className="p-6 sm:p-8 space-y-6">
           <div>
-            <h1 className="font-display text-2xl font-bold">1-Screen Store Setup</h1>
-            <p className="text-sm text-[var(--ink-secondary)] mt-1">
+            <h1 className="font-heading text-[24px] font-bold leading-[1.25] tracking-[-0.025em]">
+              1-Screen Store Setup
+            </h1>
+            <p className="text-[14px] text-[var(--ink-secondary)] mt-1">
               Configure your warung location and restock alert buffer.
             </p>
           </div>
 
           <form onSubmit={handleSave} className="space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="ob-name" className="text-xs font-semibold text-[var(--ink-secondary)]">
+              <label htmlFor="ob-name" className="text-[13px] font-medium text-[var(--ink-secondary)]">
                 Store / Warung Name
               </label>
-              <Input id="ob-name" value={name} onChange={(e) => setName(e.target.value)} />
+              <Input
+                id="ob-name"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (error) setError("");
+                }}
+                aria-invalid={Boolean(error && !name.trim())}
+              />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="ob-kec" className="text-xs font-semibold text-[var(--ink-secondary)]">
+              <label htmlFor="ob-kec" className="text-[13px] font-medium text-[var(--ink-secondary)]">
                 Kecamatan
               </label>
               <Select value={kecamatan} onValueChange={setKecamatan}>
@@ -77,7 +98,7 @@ export default function OnboardingPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label htmlFor="ob-risk" className="text-xs font-semibold text-[var(--ink-secondary)]">
+                <label htmlFor="ob-risk" className="text-[13px] font-medium text-[var(--ink-secondary)]">
                   Protection Mode
                 </label>
                 <Select value={riskMode} onValueChange={setRiskMode}>
@@ -93,7 +114,7 @@ export default function OnboardingPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="ob-buf" className="text-xs font-semibold text-[var(--ink-secondary)]">
+                <label htmlFor="ob-buf" className="text-[13px] font-medium text-[var(--ink-secondary)]">
                   Alert Buffer (Days)
                 </label>
                 <Input
@@ -107,9 +128,15 @@ export default function OnboardingPage() {
               </div>
             </div>
 
+            {error && (
+              <p className="text-[12px] font-medium text-[var(--berry-text)]" role="alert">
+                {error}
+              </p>
+            )}
+
             <Button type="submit" className="w-full" size="lg">
               Save &amp; Open Overview
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
             </Button>
           </form>
         </Card>

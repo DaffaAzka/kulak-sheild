@@ -1,27 +1,28 @@
 import type { Metadata } from "next";
-import { Poppins, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans, IBM_Plex_Mono } from "next/font/google";
 import { MotionConfig } from "framer-motion";
 import { StoreProvider } from "@/lib/store";
 import { ToastProvider } from "@/components/ui/Toast";
+import { TooltipProvider } from "@/components/ui/Tooltip";
 import "./globals.css";
 
-const poppins = Poppins({
+const bricolageGrotesque = Bricolage_Grotesque({
   subsets: ["latin"],
   weight: ["600", "700", "800"],
-  variable: "--font-poppins",
+  variable: "--font-heading",
   display: "swap",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-jakarta",
+  variable: "--font-sans",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["400", "500", "600"],
   variable: "--font-mono",
   display: "swap",
 });
@@ -41,13 +42,15 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${poppins.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+      className={`${bricolageGrotesque.variable} ${plusJakartaSans.variable} ${ibmPlexMono.variable}`}
     >
-      <body className="min-h-[100dvh] bg-[var(--bg-canvas)] text-[var(--ink-primary)] antialiased">
+      <body className="min-h-[100dvh] bg-[var(--bg-canvas)] font-sans text-[var(--ink-primary)] antialiased">
         <MotionConfig reducedMotion="user">
-          <StoreProvider>
-            <ToastProvider>{children}</ToastProvider>
-          </StoreProvider>
+          <TooltipProvider delayDuration={150}>
+            <StoreProvider>
+              <ToastProvider>{children}</ToastProvider>
+            </StoreProvider>
+          </TooltipProvider>
         </MotionConfig>
       </body>
     </html>
