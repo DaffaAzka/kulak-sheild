@@ -131,3 +131,6 @@ export function useAppState() {
   if (!ctx) throw new Error("useAppState must be used inside AppStateProvider");
   return ctx;
 }
+
+export const StoreProvider = AppStateProvider;
+export const useStore = useAppState;

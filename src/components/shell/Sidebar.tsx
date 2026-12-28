@@ -1,235 +1,210 @@
 "use client";
 
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import * as Tooltip from "@radix-ui/react-tooltip";
+import { usePathname } from "next/navigation";
 import {
-  Boxes,
-  ChevronLeft,
-  ChevronRight,
-  Gavel,
-  LayoutDashboard,
-  Search,
+  LayoutGrid,
+  Package,
   ShieldAlert,
-  SlidersHorizontal,
-  Split,
-  Store,
+  Sparkles,
   Truck,
-  X,
-  type LucideIcon,
+  Store,
+  Eye,
+  Scale,
+  Settings,
+  Search,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
-import type { Dispatch } from "react";
-import type { Action } from "@/src/lib/store";
-import { KemasMark } from "@/src/components/brand/KemasMark";
+import { KemasMark } from "@/components/brand/KemasMark";
+import { cn } from "@/components/ui/utils";
 
-type Props = {
-  pathname: string;
-  collapsed: boolean;
-  onToggle: () => void;
-  onSearch: () => void;
-  storeName: string;
-  kecamatan: string;
-  role: "Buyer" | "Moderator";
-  lowStockCount: number;
-  activeProbeCount: number;
-  pendingOrderCount: number;
-  onSignOut: () => void;
-  dispatch: Dispatch<Action>;
-};
+interface SidebarProps {
+  onOpenSearch: () => void;
+}
 
-const primaryItems: { href: string; label: string; icon: LucideIcon; count?: "low" | "probe" | "orders" }[] = [
-  { href: "/overview", label: "Overview", icon: LayoutDashboard },
-  { href: "/inventory", label: "Bahan Baku", icon: Boxes, count: "low" },
-  { href: "/sourcing", label: "Sourcing & Fraud", icon: ShieldAlert, count: "probe" },
-  { href: "/recommendations", label: "Recommendations", icon: Split },
-  { href: "/orders", label: "Orders & Receive", icon: Truck, count: "orders" },
+const navItems = [
+  { href: "/overview", label: "Overview", icon: LayoutGrid },
+  { href: "/inventory", label: "Bahan Baku", icon: Package },
+  { href: "/sourcing", label: "Sourcing & Fraud", icon: ShieldAlert },
+  { href: "/recommendations", label: "Recommendations", icon: Sparkles },
+  { href: "/orders", label: "Orders & Receive", icon: Truck },
   { href: "/suppliers", label: "Suppliers", icon: Store },
 ];
 
-export function Sidebar({
-  pathname,
-  collapsed,
-  onToggle,
-  onSearch,
-  storeName,
-  kecamatan,
-  role,
-  lowStockCount,
-  activeProbeCount,
-  pendingOrderCount,
-  onSignOut,
-}: Props) {
-  const countFor = (count?: "low" | "probe" | "orders") =>
-    count === "low" ? lowStockCount : count === "probe" ? activeProbeCount : count === "orders" ? pendingOrderCount : 0;
+const moduleItems = [
+  { href: "/watchlist", label: "Watchlist", icon: Eye, tileClass: "bg-[var(--berry)] text-white" },
+  { href: "/moderation", label: "Moderation", icon: Scale, tileClass: "bg-[#232719] text-white" },
+  { href: "/settings", label: "Settings", icon: Settings, tileClass: "bg-[var(--indigo)] text-white" },
+];
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+export function Sidebar({ onOpenSearch }: SidebarProps) {
+  const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
 
-  const secondaryItems: { href: string; label: string; icon: LucideIcon; tile: string }[] = [
-    { href: "/watchlist", label: "Watchlist", icon: ShieldAlert, tile: "bg-[var(--berry)] text-white" },
-    { href: "/moderation", label: "Moderation", icon: Gavel, tile: "bg-[var(--ink-primary)] text-[var(--bg-surface)]" },
-    { href: "/settings", label: "Settings", icon: SlidersHorizontal, tile: "bg-[var(--indigo)] text-white" },
-  ];
+  useEffect(() => {
+    const syncTablet = () => {
+      if (window.innerWidth >= 768 && window.innerWidth < 1024) {
+        setCollapsed(true);
+      } else if (window.innerWidth >= 1024) {
+        setCollapsed(false);
+      }
+    };
+    syncTablet();
+    window.addEventListener("resize", syncTablet);
+    return () => window.removeEventListener("resize", syncTablet);
+  }, []);
 
   return (
-    <Tooltip.Provider delayDuration={180}>
-      <aside
-        className="fixed inset-y-0 left-0 z-30 hidden md:flex flex-col border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-[width] duration-200 ease-[cubic-bezier(0.2,0,0,1)]"
-        style={{ width: collapsed ? 68 : 248 }}
-      >
-        <div className="h-[58px] px-4 pt-4 pb-3 flex items-center justify-between">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <KemasMark size={26} title="Kemas" />
-            {!collapsed && <strong className="text-[17px] font-bold tracking-[-0.03em] text-[var(--ink-primary)]">Kemas</strong>}
-          </div>
+    <aside
+      className={cn(
+        "hidden md:flex flex-col shrink-0 border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-[width] duration-200 sticky top-0 h-[100dvh] z-30",
+        collapsed ? "w-[68px]" : "w-[248px]"
+      )}
+    >
+      {/* Brand header */}
+      <div className={cn("flex items-center justify-between px-4 h-16 border-b border-[var(--border-hairline)]", collapsed && "justify-center px-2")}>
+        <Link href="/" className="flex items-center gap-2.5 min-w-0">
+          <KemasMark size={30} className="shrink-0" />
+          {!collapsed && (
+            <div className="min-w-0">
+              <span className="font-display text-base font-bold tracking-tight text-[var(--ink-primary)] block leading-none">
+                Kemas
+              </span>
+              <span className="text-[11px] text-[var(--ink-muted)] block mt-0.5 truncate">
+                Banyumas Supply
+              </span>
+            </div>
+          )}
+        </Link>
+        {!collapsed && (
           <button
             type="button"
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            onClick={onToggle}
-            className="w-8 h-8 shrink-0 rounded-[8px] text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] flex items-center justify-center"
+            onClick={() => setCollapsed(true)}
+            aria-label="Collapse sidebar"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ink-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] cursor-pointer"
           >
-            {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+            <PanelLeftClose className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
+      {collapsed && (
+        <div className="flex justify-center pt-3">
+          <button
+            type="button"
+            onClick={() => setCollapsed(false)}
+            aria-label="Expand sidebar"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-[var(--ink-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] cursor-pointer"
+          >
+            <PanelLeftOpen className="h-4 w-4" />
           </button>
         </div>
+      )}
 
-        {collapsed ? (
-          <div className="px-[15px] pb-5">
-            <Tooltip.Root>
-              <Tooltip.Trigger asChild>
-                <button type="button" aria-label="Search (/)" onClick={onSearch} className="w-[38px] h-[38px] rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-muted)] flex items-center justify-center">
-                  <Search size={15} />
-                </button>
-              </Tooltip.Trigger>
-              <Tooltip.Portal><Tooltip.Content side="right" className="rounded-[8px] bg-[var(--ink-primary)] px-2 py-1 text-[11px] text-[var(--bg-surface)]">Search (/)</Tooltip.Content></Tooltip.Portal>
-            </Tooltip.Root>
-          </div>
-        ) : (
-          <div className="px-3.5 pb-5">
-            <button type="button" onClick={onSearch} className="h-10 w-full px-3 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] flex items-center justify-between text-[13px] text-[var(--ink-muted)]">
-              <span className="flex items-center gap-2"><Search size={15} />Search</span>
-              <span className="w-5 h-5 rounded-[5px] bg-[var(--bg-subtle)] text-[var(--ink-muted)] mono text-[11px] font-semibold flex items-center justify-center">/</span>
-            </button>
-          </div>
-        )}
-
-        <nav className="flex-1 overflow-y-auto" aria-label="Main navigation">
-          <div>
-            {!collapsed && <div className="px-4 mb-2 text-[10.5px] font-semibold tracking-[0.07em] text-[#98A2B3]">NAVIGATION</div>}
-            {primaryItems.map((item) => {
-              const active = isActive(item.href);
-              const count = countFor(item.count);
-              const Icon = item.icon;
-              const link = (
-                <Link
-                  href={item.href}
-                  aria-label={collapsed ? item.label : undefined}
-                  className={`h-[40px] mb-0.5 rounded-[10px] flex items-center gap-2.5 text-[14px] transition-colors ${
-                    collapsed ? "mx-auto w-[40px] justify-center" : "mx-3 px-3"
-                  } ${active ? "bg-[var(--bg-subtle)] text-[var(--ink-primary)] font-bold" : "text-[var(--ink-muted)] font-medium hover:bg-[var(--bg-canvas)] hover:text-[var(--ink-primary)]"}`}
-                >
-                  <div className="relative flex items-center gap-2.5">
-                    <Icon
-                      size={17}
-                      strokeWidth={active ? 2.3 : 1.8}
-                      fill={active ? "currentColor" : "none"}
-                      className={active ? "text-[var(--ink-primary)]" : "text-[var(--ink-muted)]"}
-                    />
-                    {!collapsed && (
-                      <>
-                        <span className="flex-1">{item.label}</span>
-                        {count > 0 && (
-                          <span
-                            className={`mono min-w-[20px] text-center px-1.5 py-0.5 rounded-[5px] text-[10.5px] font-semibold ${
-                              item.count === "orders"
-                                ? "bg-[#FEF2F2] text-[#DC2626] dark:bg-[rgba(239,68,68,.12)]"
-                                : item.count === "probe"
-                                  ? "bg-[#F0F9FF] text-[#0284C7] dark:bg-[rgba(14,165,233,.12)]"
-                                  : "bg-[#FFFBEB] text-[#B45309] dark:bg-[rgba(245,158,11,.12)]"
-                            }`}
-                          >
-                            {count}
-                          </span>
-                        )}
-                      </>
-                    )}
-                    {collapsed && count > 0 && (
-                      <span
-                        className={`absolute -right-1.5 -top-1.5 w-[6px] h-[6px] rounded-full ${
-                          item.count === "orders" ? "bg-[#EF4444]" : item.count === "probe" ? "bg-[#0EA5E9]" : "bg-[#F59E0B]"
-                        }`}
-                      />
-                    )}
-                  </div>
-                </Link>
-              );
-              return collapsed ? (
-                <Tooltip.Root key={item.href}>
-                  <Tooltip.Trigger asChild>{link}</Tooltip.Trigger>
-                  <Tooltip.Portal><Tooltip.Content side="right" className="rounded-[8px] bg-[var(--ink-primary)] px-2 py-1 text-[11px] text-[var(--bg-surface)]">{item.label}</Tooltip.Content></Tooltip.Portal>
-                </Tooltip.Root>
-              ) : <div key={item.href}>{link}</div>;
-            })}
-          </div>
-
-          <div className="mx-4 my-4 border-t border-[#ECEEF2] dark:border-[#1F242A]" />
-
-          <div>
-            {!collapsed && <div className="px-4 mb-2 text-[10.5px] font-semibold tracking-[0.07em] text-[#98A2B3]">MODULES</div>}
-            {secondaryItems.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(item.href);
-              const link = (
-                <Link
-                  href={item.href}
-                  aria-label={collapsed ? item.label : undefined}
-                  className={`h-[40px] mb-0.5 rounded-[10px] flex items-center gap-2.5 text-[14px] transition-colors ${
-                    collapsed ? "mx-auto w-[40px] justify-center" : "mx-3 px-3"
-                  } ${active ? "bg-[var(--bg-subtle)] text-[var(--ink-primary)] font-bold" : "text-[var(--ink-muted)] font-medium hover:bg-[var(--bg-canvas)] hover:text-[var(--ink-primary)]"}`}
-                >
-                  <span className={`w-[22px] h-[22px] shrink-0 rounded-[6px] flex items-center justify-center ${item.tile}`}>
-                    <Icon size={13} strokeWidth={2} />
-                  </span>
-                  {!collapsed && (
-                    <>
-                      <span className="flex-1">{item.label}</span>
-                      {item.href === "/moderation" && role === "Moderator" && <span className="mono text-[8px] text-[#98A2B3] border border-[#D0D5DD] rounded-[4px] px-1 py-0.5">ADMIN</span>}
-                    </>
-                  )}
-                </Link>
-              );
-              return collapsed ? (
-                <Tooltip.Root key={item.href}>
-                  <Tooltip.Trigger asChild>{link}</Tooltip.Trigger>
-                  <Tooltip.Portal><Tooltip.Content side="right" className="rounded-[8px] bg-[var(--ink-primary)] px-2 py-1 text-[11px] text-[var(--bg-surface)]">{item.label}</Tooltip.Content></Tooltip.Portal>
-                </Tooltip.Root>
-              ) : <div key={item.href}>{link}</div>;
-            })}
-          </div>
-        </nav>
-
-        <div className="mt-auto p-3 border-t border-[#ECEEF2] dark:border-[#1F242A]">
-          {collapsed ? (
-            <Tooltip.Root>
-              <Tooltip.Trigger asChild>
-                <button type="button" onClick={onSignOut} aria-label="Sign out" className="w-[42px] h-[34px] rounded-[8px] mx-auto text-[#667085] hover:bg-[#F2F4F7] flex items-center justify-center">
-                  <X size={16} />
-                </button>
-              </Tooltip.Trigger>
-              <Tooltip.Portal><Tooltip.Content side="right" className="rounded-[8px] bg-[var(--ink-primary)] px-2 py-1 text-[11px] text-[var(--bg-surface)]">Sign out</Tooltip.Content></Tooltip.Portal>
-            </Tooltip.Root>
-          ) : (
-            <>
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="text-[12px] font-bold truncate">{storeName}</div>
-                  <div className="mono text-[9px] text-[#667085] dark:text-[#717B8A] truncate">{kecamatan}</div>
-                </div>
-                <button type="button" aria-label="Sign out" onClick={onSignOut} className="w-8 h-8 shrink-0 rounded-[6px] text-[#667085] hover:bg-[#F2F4F7] dark:hover:bg-[#1C2026] flex items-center justify-center">
-                  <X size={15} />
-                </button>
-              </div>
-            </>
+      {/* Search trigger */}
+      <div className={cn("px-3 pt-4 pb-2", collapsed && "px-2")}>
+        <button
+          type="button"
+          onClick={onOpenSearch}
+          aria-label="Open command search"
+          className={cn(
+            "flex w-full items-center justify-between rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 min-h-[40px] text-sm text-[var(--ink-muted)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]/50 transition-colors cursor-pointer",
+            collapsed && "justify-center px-0"
           )}
+        >
+          <span className="flex items-center gap-2">
+            <Search className="h-4 w-4 shrink-0" />
+            {!collapsed && <span>Search</span>}
+          </span>
+          {!collapsed && (
+            <kbd className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-bento)] px-1.5 font-mono-num text-[11px] font-semibold text-[var(--ink-secondary)]">
+              /
+            </kbd>
+          )}
+        </button>
+      </div>
+
+      {/* Navigation */}
+      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-5">
+        <div>
+          {!collapsed && (
+            <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+              Navigation
+            </p>
+          )}
+          <nav className="space-y-1" aria-label="Primary navigation">
+            {navItems.map((item) => {
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  title={collapsed ? item.label : undefined}
+                  className={cn(
+                    "flex items-center gap-3 rounded-[14px] px-3 min-h-[42px] text-sm font-medium transition-colors",
+                    collapsed && "justify-center px-0",
+                    active
+                      ? "bg-[var(--bg-bento)] text-[var(--ink-primary)] font-semibold"
+                      : "text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)]/60 hover:text-[var(--ink-primary)]"
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      "h-[18px] w-[18px] shrink-0",
+                      active ? "text-[var(--ink-primary)] fill-[var(--ink-primary)]/15" : "text-[var(--ink-muted)]"
+                    )}
+                    strokeWidth={active ? 2.25 : 1.9}
+                  />
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
-      </aside>
-    </Tooltip.Provider>
+
+        <div className="border-t border-[var(--border-hairline)]" />
+
+        <div>
+          {!collapsed && (
+            <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+              Modules
+            </p>
+          )}
+          <nav className="space-y-1" aria-label="Module navigation">
+            {moduleItems.map((item) => {
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  title={collapsed ? item.label : undefined}
+                  className={cn(
+                    "flex items-center gap-3 rounded-[14px] px-3 min-h-[42px] text-sm font-medium transition-colors",
+                    collapsed && "justify-center px-0",
+                    active
+                      ? "bg-[var(--bg-bento)] text-[var(--ink-primary)] font-semibold"
+                      : "text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)]/60 hover:text-[var(--ink-primary)]"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px]",
+                      item.tileClass
+                    )}
+                  >
+                    <Icon className="h-3.5 w-3.5" strokeWidth={2.2} />
+                  </span>
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
+    </aside>
   );
 }

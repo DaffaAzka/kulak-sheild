@@ -1,39 +1,32 @@
+import * as React from "react";
 import { cn } from "./utils";
 
-export type ProgressProps = {
+export interface ProgressProps extends React.HTMLAttributes<HTMLDivElement> {
   value?: number;
-  max?: number;
-  label?: string;
-  className?: string;
-  indicatorClassName?: string;
-};
+  variant?: "amber" | "olive" | "berry" | "indigo";
+}
 
-export function Progress({
-  value,
-  max = 100,
-  label,
-  className,
-  indicatorClassName,
-}: ProgressProps) {
-  const progress = value === undefined ? undefined : Math.min(max, Math.max(0, value));
-  const percentage = progress === undefined ? undefined : (progress / max) * 100;
+export function Progress({ value = 0, variant = "amber", className, ...props }: ProgressProps) {
+  const clamped = Math.max(0, Math.min(100, value));
+  const fills: Record<NonNullable<ProgressProps["variant"]>, string> = {
+    amber: "bg-[var(--amber-bright)]",
+    olive: "bg-[var(--olive)]",
+    berry: "bg-[var(--berry)]",
+    indigo: "bg-[var(--indigo)]",
+  };
 
   return (
     <div
       role="progressbar"
-      aria-label={label}
+      aria-valuenow={clamped}
       aria-valuemin={0}
-      aria-valuemax={max}
-      aria-valuenow={progress}
-      className={cn("h-2 w-full overflow-hidden rounded-full bg-[var(--bg-hover)]", className)}
+      aria-valuemax={100}
+      className={cn("h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-hover)]", className)}
+      {...props}
     >
       <div
-        className={cn(
-          "h-full rounded-full bg-[var(--olive)] transition-[width] duration-300",
-          progress === undefined && "w-1/3 animate-pulse",
-          indicatorClassName,
-        )}
-        style={percentage === undefined ? undefined : { width: `${percentage}%` }}
+        className={cn("h-full rounded-full transition-all duration-300", fills[variant])}
+        style={{ width: `${clamped}%` }}
       />
     </div>
   );

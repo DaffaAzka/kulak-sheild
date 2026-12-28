@@ -1,31 +1,36 @@
-import type { SVGProps } from "react";
+import React from "react";
 
-type KemasMarkProps = SVGProps<SVGSVGElement> & {
+interface KemasMarkProps {
   size?: number;
-  title?: string;
-};
+  className?: string;
+}
 
-export function KemasMark({ size = 32, title, ...props }: KemasMarkProps) {
+export function KemasMark({ size = 32, className = "" }: KemasMarkProps) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 40 40"
+      viewBox="0 0 36 36"
       fill="none"
-      role={title ? "img" : undefined}
-      aria-label={title}
-      aria-hidden={title ? undefined : true}
-      {...props}
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-label="Kemas logo"
     >
+      {/* Rounded deep-olive parcel */}
+      <rect x="2" y="2" width="32" height="32" rx="10" fill="#232719" />
+      {/* Olive seal notch at top */}
       <path
-        d="M20 2.5 35 8.4v10.1c0 9.2-5.8 15.6-15 19-9.2-3.4-15-9.8-15-19V8.4L20 2.5Z"
-        fill="var(--ink-primary)"
+        d="M12 2H24V8.5C24 9.60457 23.1046 10.5 22 10.5H14C12.8954 10.5 12 9.60457 12 8.5V2Z"
+        fill="#A2AB73"
       />
+      {/* Crisp white checkmark */}
       <path
-        d="M20 8.4 29 12v6.3c0 5.8-3 9.9-9 12.8V8.4Z"
-        fill="var(--olive)"
+        d="M11.5 19.5L16 24L24.5 15.5"
+        stroke="#FFFFFF"
+        strokeWidth="2.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <path d="M10.5 17h6v6h-6z" fill="var(--bg-canvas)" />
     </svg>
   );
 }
