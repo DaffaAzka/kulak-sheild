@@ -5,26 +5,33 @@ import { commodities, orders, suppliers, type InventoryItem } from "./mockData";
 
 type Role = "Buyer" | "Moderator";
 type Theme = "light" | "dark";
+type WatchlistEntry = { key: string; type: string; hops: number; reporter: string; reason: string; status: string; date: string };
 type State = {
   signedIn: boolean;
   role: Role;
   theme: Theme;
   storeName: string;
   kecamatan: string;
+  riskMode: string;
+  alertBuffer: number;
   inventory: InventoryItem[];
   orders: typeof orders;
   suppliers: typeof suppliers;
-  watchlist: { key: string; type: string; hops: number; reporter: string; reason: string; status: string; date: string }[];
+  watchlist: WatchlistEntry[];
 };
 
-type Action =
+export type Action =
   | { type: "HYDRATE"; state: State }
   | { type: "SIGN_IN"; role?: Role }
   | { type: "SET_ROLE"; role: Role }
   | { type: "SET_THEME"; theme: Theme }
   | { type: "USE_STOCK"; code: string; qty: number }
-  | { type: "UPDATE_STORE"; name: string; kecamatan: string }
+  | { type: "ADD_INVENTORY_ITEM"; item: InventoryItem }
+  | { type: "UPDATE_STORE"; name: string; kecamatan: string; riskMode?: string; alertBuffer?: number }
   | { type: "WEIGH_IN"; poId: string; actual: number }
+  | { type: "RECEIVE_ORDER"; poId: string; actual: number }
+  | { type: "ADD_WATCHLIST"; entry: WatchlistEntry }
+  | { type: "UPDATE_WATCHLIST_STATUS"; key: string; status: string }
   | { type: "RESET" };
 
 const initialState: State = {
@@ -33,6 +40,8 @@ const initialState: State = {
   theme: "light",
   storeName: "Warung Mbak Sari",
   kecamatan: "Purwokerto Timur",
+  riskMode: "Balanced",
+  alertBuffer: 3,
   inventory: commodities,
   orders,
   suppliers,
@@ -42,19 +51,54 @@ const initialState: State = {
   ],
 };
 
+function normalizeState(candidate: Partial<State>): State {
+  return {
+    ...initialState,
+    ...candidate,
+    inventory: Array.isArray(candidate.inventory) ? candidate.inventory : initialState.inventory,
+    orders: (Array.isArray(candidate.orders) ? candidate.orders : initialState.orders).map((order) => ({
+      ...order,
+      id: order.id.replace(/^PO-(KS|KM)-/, "PO-KM-"),
+      resi: order.resi.replace(/^(KS|KM)-(TRK|WGH)-/, "KM-$2-"),
+    })) as State["orders"],
+    suppliers: Array.isArray(candidate.suppliers) ? candidate.suppliers : initialState.suppliers,
+    watchlist: Array.isArray(candidate.watchlist) ? candidate.watchlist : initialState.watchlist,
+  };
+}
+
 function reducer(state: State, action: Action): State {
   switch (action.type) {
-    case "HYDRATE": return action.state;
+    case "HYDRATE": return normalizeState(action.state);
     case "SIGN_IN": return { ...state, signedIn: true, role: action.role ?? "Buyer" };
     case "SET_ROLE": return { ...state, role: action.role };
     case "SET_THEME": return { ...state, theme: action.theme };
     case "USE_STOCK": return { ...state, inventory: state.inventory.map((item) => item.code === action.code ? { ...item, stock: Math.max(0, item.stock - action.qty) } : item) };
-    case "UPDATE_STORE": return { ...state, storeName: action.name, kecamatan: action.kecamatan };
-    case "WEIGH_IN": return {
-      ...state,
-      orders: state.orders.map((po) => po.id === action.poId ? { ...po, status: "Disputed", logistic: "SHORT-WEIGHT" } : po),
-      inventory: state.inventory.map((item) => item.code === "BERAS_SPHP" ? { ...item, stock: item.stock + action.actual } : item),
-    };
+    case "ADD_INVENTORY_ITEM": return { ...state, inventory: [...state.inventory, action.item] };
+    case "UPDATE_STORE": return { ...state, storeName: action.name, kecamatan: action.kecamatan, riskMode: action.riskMode ?? state.riskMode, alertBuffer: action.alertBuffer ?? state.alertBuffer };
+    case "WEIGH_IN": {
+      const order = state.orders.find((po) => po.id === action.poId);
+      if (!order || order.status !== "Pending Weigh-In") return state;
+      return {
+        ...state,
+        orders: state.orders.map((po) => po.id === action.poId ? { ...po, status: "Disputed", logistic: "SHORT-WEIGHT" } : po),
+        inventory: state.inventory.map((item) => item.code === "BERAS_SPHP" ? { ...item, stock: item.stock + action.actual } : item),
+      };
+    }
+    case "RECEIVE_ORDER": {
+      const order = state.orders.find((po) => po.id === action.poId);
+      if (!order || order.status === "Completed" || order.status === "Disputed") return state;
+      return {
+        ...state,
+        orders: state.orders.map((po) => po.id === action.poId ? { ...po, status: "Completed", logistic: "RECEIVED" } : po),
+        inventory: state.inventory.map((item) => item.code === "BERAS_SPHP" ? { ...item, stock: item.stock + action.actual } : item),
+      };
+    }
+    case "ADD_WATCHLIST":
+      return state.watchlist.some((entry) => entry.key.toLowerCase() === action.entry.key.toLowerCase())
+        ? state
+        : { ...state, watchlist: [action.entry, ...state.watchlist] };
+    case "UPDATE_WATCHLIST_STATUS":
+      return { ...state, watchlist: state.watchlist.map((entry) => entry.key === action.key ? { ...entry, status: action.status } : entry) };
     case "RESET": return initialState;
   }
 }
@@ -65,7 +109,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
 
   useEffect(() => {
-    const saved = localStorage.getItem("kulakshield-state");
+    const saved = localStorage.getItem("kemas_state");
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -75,7 +119,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("kulakshield-state", JSON.stringify(state));
+    localStorage.setItem("kemas_state", JSON.stringify(state));
     document.documentElement.classList.toggle("dark", state.theme === "dark");
   }, [state]);
 

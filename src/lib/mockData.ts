@@ -31,8 +31,8 @@ export const suppliers = [
 ];
 
 export const orders = [
-  { id: "PO-KS-2026-0084", date: "27 Des 2026", supplier: "Depot Sriwijaya", status: "Pending Weigh-In", total: 635000, resi: "KS-WGH-0084", logistic: "SHORT-WEIGHT" },
-  { id: "PO-KS-2026-0085", date: "26 Des 2026", supplier: "UD Makmur", status: "In Transit", total: 489600, resi: "KS-TRK-99210", logistic: "RESI ANOMALY" },
-  { id: "PO-KS-2026-0081", date: "21 Des 2026", supplier: "UD Makmur", status: "Completed", total: 623100, resi: "KS-TRK-77431", logistic: "ON TRACK" },
-  { id: "PO-KS-2026-0079", date: "18 Des 2026", supplier: "Toko Sembako Cepat", status: "Disputed", total: 615000, resi: "KS-TRK-66102", logistic: "ONGKIR DISPUTE" },
+  { id: "PO-KM-2026-0084", date: "27 Des 2026", supplier: "Depot Sriwijaya", status: "Pending Weigh-In", total: 635000, resi: "KM-WGH-0084", logistic: "SHORT-WEIGHT" },
+  { id: "PO-KM-2026-0085", date: "26 Des 2026", supplier: "UD Makmur", status: "In Transit", total: 489600, resi: "KM-TRK-99210", logistic: "RESI ANOMALY" },
+  { id: "PO-KM-2026-0081", date: "21 Des 2026", supplier: "UD Makmur", status: "Completed", total: 623100, resi: "KM-TRK-77431", logistic: "ON TRACK" },
+  { id: "PO-KM-2026-0079", date: "18 Des 2026", supplier: "Toko Sembako Cepat", status: "Disputed", total: 615000, resi: "KM-TRK-66102", logistic: "ONGKIR DISPUTE" },
 ];
